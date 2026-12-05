@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="si"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>E-Bike Bill Check</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="ඉ-බයික් එකක් ගත්තොත් ඔයාගේ කරන්ට් බිල කීයක් වෙයිද? Sri Lanka e-bike electricity bill calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: phone-first single column; ≥960px splits into inputs (left) and a sticky bill panel (right). */
+:root{
+  --bg:#EEF1F5; --surface:#FFFFFF; --surface-2:#E4E9F0; --ink:#0E1726; --muted:#586377; --line:#D6DCE5;
+  --accent:#1E4BDB; --accent-ink:#FFFFFF; --volt:#E89A0C;
+  --good:#11804A; --warn:#C2560C; --bad:#C81E3A;
+  --panel:#0E1726; --panel-2:#18243A; --panel-ink:#F3F6FB; --panel-muted:#9AA7BD; --panel-volt:#FFC043;
+  --photo:#E9EDF2;
+  --heat-1:#CFE3D6; --heat-2:#E6E3B8; --heat-3:#F1D29A; --heat-4:#F0B07D; --heat-5:#E98A6E; --heat-6:#D8435A;
+  --f-body:"Inter","Noto Sans Sinhala","Iskoola Pota","Nirmala UI",system-ui,sans-serif;
+  --f-si:"Noto Sans Sinhala","Inter","Iskoola Pota","Nirmala UI",system-ui,sans-serif;
+  --f-num:"Space Grotesk","Inter",system-ui,sans-serif;
+  --r:18px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#080D18; --surface:#101828; --surface-2:#172238; --ink:#E8EDF6; --muted:#98A4B9; --line:#24304A;
+  --accent:#7A97FF; --accent-ink:#0A1022; --volt:#FFC043;
+  --good:#3DD68C; --warn:#FB9A4B; --bad:#FF6680;
+  --panel:#141F35; --panel-2:#1C2A46; --panel-ink:#F3F6FB; --panel-muted:#A3AFC4; --panel-volt:#FFC043;
+  --photo:#DCE2EA;
+  --heat-1:#2E5A44; --heat-2:#5A5A2E; --heat-3:#7A5A24; --heat-4:#8A4A26; --heat-5:#9A3A30; --heat-6:#B82842;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#080D18; --surface:#101828; --surface-2:#172238; --ink:#E8EDF6; --muted:#98A4B9; --line:#24304A;
+  --accent:#7A97FF; --accent-ink:#0A1022; --volt:#FFC043;
+  --good:#3DD68C; --warn:#FB9A4B; --bad:#FF6680;
+  --panel:#141F35; --panel-2:#1C2A46; --panel-ink:#F3F6FB; --panel-muted:#A3AFC4; --panel-volt:#FFC043;
+  --photo:#DCE2EA;
+  --heat-1:#2E5A44; --heat-2:#5A5A2E; --heat-3:#7A5A24; --heat-4:#8A4A26; --heat-5:#9A3A30; --heat-6:#B82842;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+html[lang="si"] body{font-family:var(--f-si)}
+.wrap{max-width:1140px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-family:var(--f-num);font-size:17px;letter-spacing:-.01em}
+.bolt{width:34px;height:34px;border-radius:10px;background:var(--panel);display:grid;place-items:center;flex:none}
+.bolt svg{width:18px;height:18px}
+.lang{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+.intro h1{font-size:clamp(26px,5.4vw,42px);line-height:1.22;margin:0 0 8px;text-wrap:balance;font-weight:700;letter-spacing:-.01em}
+.intro p{margin:0 0 22px;color:var(--muted);max-width:60ch}
+
+.grid{display:grid;gap:18px}
+@media (min-width:960px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start}.side{position:sticky;top:calc(16px + env(safe-area-inset-top,0px))}}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.step{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}
+.step b{font-family:var(--f-num);font-size:13px;color:var(--accent);letter-spacing:.06em}
+.step h2{font-size:19px;margin:0;line-height:1.35}
+.hint{font-size:13.5px;color:var(--muted);margin:2px 0 0}
+.stack{display:grid;gap:14px}
+
+/* units input */
+.units{display:flex;align-items:center;gap:10px}
+.units .big{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;background:var(--surface-2);border-radius:14px;padding:8px 14px}
+.units input[type=number]{width:100%;min-width:0;border:0;background:transparent;font-family:var(--f-num);font-size:40px;font-weight:600;outline:none;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.units input::-webkit-outer-spin-button,.units input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.units .unit{color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}
+.pm{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:24px;line-height:1;cursor:pointer;flex:none}
+.pm:active{transform:scale(.96)}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:6px 0 0}
+.nowbill{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:6px;padding-top:12px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.nowbill span{color:var(--muted);font-size:14px}
+.nowbill strong{font-size:22px}
+
+/* bikes */
+.bikes{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin:0 -2px;scrollbar-width:thin}
+.bike{scroll-snap-align:start;flex:0 0 172px;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:0;cursor:pointer;text-align:left;overflow:hidden;position:relative;transition:border-color .15s,transform .15s}
+.bike:hover{transform:translateY(-2px)}
+.bike[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.bike .ph{aspect-ratio:1/1;background:var(--photo);display:grid;place-items:center;overflow:hidden;max-width:100%}
+.bike img{width:100%;height:100%;object-fit:contain;display:block}
+.bike .noimg{color:#5d6878;font-size:12.5px;text-align:center;padding:10px;font-weight:600;line-height:1.4}
+.bike .meta{padding:9px 11px 11px;display:grid;gap:1px}
+.bike .bn{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:600;font-family:var(--f-body)}
+.bike .mn{font-weight:700;font-size:15px;line-height:1.25;font-family:var(--f-body)}
+.bike .pr{font-size:13.5px;font-weight:600}
+.bike .sp{font-size:12px;color:var(--muted)}
+.bike .tick{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:none;place-items:center}
+.bike[aria-pressed="true"] .tick{display:grid}
+.bike .newtag{position:absolute;top:8px;left:8px;background:var(--volt);color:#1a1206;font-family:var(--f-num);font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:999px}
+.missing{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:4px}
+.missing svg{flex:none;margin-top:3px}
+
+/* ride */
+.rowlab{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rowlab label{font-weight:600}
+.rowlab output{font-size:22px;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 6px;cursor:pointer;font-weight:600;font-family:var(--f-num)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg small{display:block;font-family:var(--f-body);font-weight:500;font-size:11.5px;opacity:.75}
+
+/* result panel */
+.panel{background:var(--panel);color:var(--panel-ink);border-radius:22px;padding:20px;display:grid;gap:16px;min-width:0}
+.panel .lbl{color:var(--panel-muted);font-size:13.5px}
+.selbike{display:flex;gap:12px;align-items:center}
+.selbike .th{width:58px;height:58px;border-radius:12px;background:var(--photo);overflow:hidden;flex:none;display:grid;place-items:center;color:#5d6878;font-size:10px;font-weight:700}
+.selbike .th img{width:100%;height:100%;object-fit:contain}
+.selbike .t1{font-weight:700;font-size:16px;line-height:1.3}
+.selbike .t2{color:var(--panel-muted);font-size:13px}
+.bills{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px}
+.bills .col{min-width:0}
+.bills .v{font-size:clamp(24px,4.6vw,30px);font-weight:600;line-height:1.1;white-space:nowrap}
+.bills .newv{color:var(--panel-volt);font-size:clamp(30px,6vw,40px)}
+.bills .arrow{color:var(--panel-muted);padding-bottom:6px}
+.delta{display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);border-radius:999px;padding:6px 12px;font-weight:600;font-size:15px;justify-self:start}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel-2);border-radius:14px;padding:11px 12px;min-width:0}
+.stat .v{font-size:21px;font-weight:600;line-height:1.2}
+.stat .lbl{font-size:12.5px;line-height:1.35;margin-top:2px}
+
+/* tariff ladder */
+.ladder{display:grid;gap:8px}
+.ladder .bar{position:relative;height:16px;border-radius:999px;overflow:visible;display:flex;margin-top:28px}
+.ladder .bar i{display:block;height:100%}
+.ladder .bar i:first-child{border-radius:999px 0 0 999px}.ladder .bar i:last-child{border-radius:0 999px 999px 0}
+.mk{position:absolute;top:-6px;width:4px;height:28px;border-radius:3px;transform:translateX(-2px);transition:left .5s cubic-bezier(.2,.8,.2,1)}
+.mk.now{background:var(--panel-muted)}.mk.new{background:var(--panel-volt)}
+.mk span{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:12px;line-height:1.3;white-space:nowrap;font-weight:600}
+.mk.l span{left:0;transform:none}.mk.r span{left:auto;right:0;transform:none}
+.mk.now span{color:var(--panel-muted)}.mk.new span{color:var(--panel-volt);top:-24px}
+.ticks{position:relative;height:16px;font-size:11px;color:var(--panel-muted);margin-top:32px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.alert{border-radius:14px;padding:11px 13px;font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:flex-start}
+.alert svg{flex:none;margin-top:2px}
+.alert.bad{background:color-mix(in srgb,var(--bad) 22%,var(--panel));}
+.alert.warn{background:color-mix(in srgb,var(--warn) 20%,var(--panel));}
+.alert.ok{background:color-mix(in srgb,var(--good) 18%,var(--panel));}
+.petrol{border-top:1px solid var(--panel-2);padding-top:14px;display:grid;gap:8px}
+.petrol .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.petrol .save{font-size:24px;font-weight:600;color:#7CE3A8}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--panel-2);background:var(--panel-2);color:var(--panel-ink);border-radius:12px;padding:10px 14px;font-weight:600;cursor:pointer;font-size:14px}
+.btn:active{transform:scale(.98)}
+
+details.how{margin-top:18px}
+details.how summary{cursor:pointer;font-weight:600;padding:4px 0}
+.how .body{display:grid;gap:12px;margin-top:10px;font-size:14.5px;color:var(--muted)}
+.how .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.how label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--ink)}
+.how input{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;font-family:var(--f-num);width:100%}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tw table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:420px}
+.tw th,.tw td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.tw th{background:var(--surface-2);color:var(--ink);font-weight:600}
+.tw td{color:var(--ink);font-variant-numeric:tabular-nums}
+.src{font-size:13px;color:var(--muted)}
+.src a{color:var(--accent)}
+footer{margin-top:22px;font-size:12.5px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style id="sitenav">.snav{position:sticky;top:0;z-index:60;display:flex;gap:6px;align-items:center;padding:8px 16px;background:#0e1420;border-bottom:1px solid #2a344a;font-family:"Noto Sans Sinhala","Sinhala Sangam MN","Iskoola Pota","Nirmala UI",system-ui,sans-serif}
+.snav .sb{color:#eceae4;font-weight:700;margin-right:auto;font-size:15px;text-decoration:none}
+.snav a.t{color:#c9d1de;text-decoration:none;padding:6px 12px;border-radius:9px;font-size:14px}
+.snav a.t:hover{background:#1c2538}.snav a.t.on{background:#c6f135;color:#0e1420;font-weight:700}
+@media (max-width:420px){.snav .sb{display:none}.snav{justify-content:center}}@media print{.snav{display:none}}</style></head><body style="margin:0"><nav class="snav"><a class="sb" href="../">⚡ E-Scooter LK</a><a class="t" href="../">සංසන්දනය</a><a class="t on" href="../bill/">Bill එක බලන්න</a></nav>
+
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" fill="#FFC043"/></svg></span><span data-t="appName">E-Bike Bill Check</span></div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lang-si" type="button" aria-pressed="true">සිං</button>
+      <button id="lang-en" type="button" aria-pressed="false">EN</button>
+    </div>
+  </div>
+
+  <div class="intro">
+    <h1 data-t="h1"></h1>
+    <p data-t="sub"></p>
+  </div>
+
+  <div class="grid">
+    <div class="stack">
+      <section class="card" aria-labelledby="s1">
+        <div class="step"><b>01</b><div><h2 id="s1" data-t="s1"></h2><p class="hint" data-t="s1hint"></p></div></div>
+        <div class="units">
+          <button class="pm" id="u-minus" type="button" aria-label="−10">−</button>
+          <div class="big"><input id="units" type="number" inputmode="numeric" min="0" max="2000" value="120" aria-labelledby="s1"><span class="unit" data-t="unitsWord"></span></div>
+          <button class="pm" id="u-plus" type="button" aria-label="+10">+</button>
+        </div>
+        <input id="units-range" type="range" min="0" max="400" step="1" value="120" aria-label="units">
+        <div class="nowbill"><span data-t="nowBillLbl"></span><strong class="num" id="now-bill">–</strong></div>
+      </section>
+
+      <section class="card" aria-labelledby="s2">
+        <div class="step"><b>02</b><div><h2 id="s2" data-t="s2"></h2><p class="hint" data-t="s2hint"></p></div></div>
+        <div class="bikes" id="bikes" role="group" aria-labelledby="s2"></div>
+        <div class="missing"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-t="missing"></span></div>
+      </section>
+
+      <section class="card" aria-labelledby="s3">
+        <div class="step"><b>03</b><div><h2 id="s3" data-t="s3"></h2><p class="hint" data-t="s3hint"></p></div></div>
+        <div class="rowlab"><label for="km" data-t="kmLbl"></label><output class="num" id="km-out" for="km">25 km</output></div>
+        <input id="km" type="range" min="5" max="120" step="1" value="25">
+        <div class="rowlab" style="margin-top:12px"><span style="font-weight:600" data-t="daysLbl"></span></div>
+        <div class="seg" id="days" role="group">
+          <button type="button" data-d="20" aria-pressed="false">20<small data-t="d20"></small></button>
+          <button type="button" data-d="26" aria-pressed="true">26<small data-t="d26"></small></button>
+          <button type="button" data-d="30" aria-pressed="false">30<small data-t="d30"></small></button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <div class="panel" aria-live="polite">
+        <div class="selbike"><div class="th" id="sel-th"></div><div><div class="t1" id="sel-name"></div><div class="t2" id="sel-spec"></div></div></div>
+
+        <div class="bills">
+          <div class="col"><div class="lbl" data-t="billNow"></div><div class="v num" id="r-now">–</div></div>
+          <div class="arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 12h13m-5-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="col"><div class="lbl" data-t="billNew"></div><div class="v newv num" id="r-new">–</div></div>
+        </div>
+        <div class="delta num" id="r-delta">–</div>
+
+        <div class="ladder" aria-hidden="true">
+          <div class="lbl" data-t="ladder"></div>
+          <div class="bar" id="bar"></div>
+          <div class="ticks" id="ticks"></div>
+        </div>
+
+        <div id="alert"></div>
+
+        <div class="stats">
+          <div class="stat"><div class="v num" id="r-units">–</div><div class="lbl" data-t="stUnits"></div></div>
+          <div class="stat"><div class="v num" id="r-charges">–</div><div class="lbl" data-t="stCharges"></div></div>
+          <div class="stat"><div class="v num" id="r-perkm">–</div><div class="lbl" data-t="stPerKm"></div></div>
+          <div class="stat"><div class="v num" id="r-perunit">–</div><div class="lbl" data-t="stPerUnit"></div></div>
+        </div>
+
+        <div class="petrol">
+          <div class="row"><span class="lbl" data-t="petrolLbl"></span><strong class="num" id="r-petrol">–</strong></div>
+          <div class="row"><span class="lbl" data-t="saveLbl"></span><span class="save num" id="r-save">–</span></div>
+          <div class="lbl" id="r-petrol-note" style="font-size:12.5px"></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="copy" type="button" data-t="copy"></button>
+        </div>
+      </div>
+
+      <details class="how card">
+        <summary data-t="howTitle"></summary>
+        <div class="body">
+          <p data-t="howText" style="margin:0"></p>
+          <div class="fields">
+            <label><span data-t="aPetrol"></span><input id="a-petrol" type="number" min="1" step="1" value="394"></label>
+            <label><span data-t="aKmpl"></span><input id="a-kmpl" type="number" min="1" step="1" value="45"></label>
+            <label><span data-t="aEff"></span><input id="a-eff" type="number" min="50" max="100" step="1" value="85"></label>
+          </div>
+          <div class="tw"><table id="tariff"></table></div>
+          <p class="src" data-t="src" style="margin:0"></p>
+        </div>
+      </details>
+    </aside>
+  </div>
+  <footer data-t="foot"></footer>
+</div>
+
+<script>
+/* ---------- Data: update these when prices change ---------- */
+const TARIFF = {
+  label: "PUCSL domestic tariff, effective 11 May 2026 (unchanged for Q3 and Q4 2026)",
+  // Monthly units for a 30-day billing cycle
+  calc(u){
+    u = Math.max(0, u);
+    if (u <= 60) return { energy: Math.min(u,30)*5 + Math.max(0,u-30)*9, fixed: u <= 30 ? 80 : 210 };
+    if (u <= 180) return {
+      energy: 60*14 + clamp(u-60,0,30)*20 + clamp(u-90,0,30)*28 + Math.max(0,u-120)*44,
+      fixed: u <= 90 ? 400 : u <= 120 ? 1000 : 1500 };
+    return { energy: 180*32.5 + (u-180)*100, fixed: 2500 };
+  },
+  rows: [
+    ["0 – 60", "0–30", "5.00", "80 (0–30) / 210"],
+    ["", "31–60", "9.00", ""],
+    ["61 – 180", "0–60", "14.00", "—"],
+    ["", "61–90", "20.00", "400"],
+    ["", "91–120", "28.00", "1,000"],
+    ["", "121–180", "44.00", "1,500"],
+    ["180+", "0–180", "32.50", "—"],
+    ["", "180+", "100.00", "2,500"]
+  ]
+};
+// real = range we use for the maths (company figure minus ~25%, or a published real-world figure)
+const BIKES = [
+  {id:"dream6",  brand:"Sunra",  name:"Dream 6",       price:510900, kwh:2.74, claim:120, real:90,  motor:"1500W"},
+  {id:"kai-plus",brand:"Alfa",   name:"Kai Plus",      price:520000, kwh:2.16, claim:100, real:75,  motor:"2000W"},
+  {id:"k3l",     brand:"Sunra",  name:"K3L",           price:549500, kwh:2.16, claim:100, real:75,  motor:"1500W"},
+  {id:"k6l",     brand:"Sunra",  name:"K6L",           price:549500, kwh:2.16, claim:100, real:75,  motor:"1500W"},
+  {id:"t5l",     brand:"Yadea",  name:"T5L",           price:549950, kwh:2.16, claim:90,  real:68,  motor:"1500W"},
+  {id:"tailg",   brand:"Singer", name:"TAILG F55",     price:550000, kwh:2.74, claim:100, real:75,  motor:"2000W"},
+  {id:"dream6l", brand:"Sunra",  name:"Dream 6L",      price:569900, kwh:2.16, claim:100, real:75,  motor:"1500W"},
+  {id:"lima",    brand:"Singer", name:"LIMA ELO7 LFP", price:599000, kwh:3.46, claim:140, real:105, motor:"1500W"},
+  {id:"t9",      brand:"Yadea",  name:"T9",            price:599950, kwh:2.74, claim:100, real:75,  motor:"2000W"},
+  {id:"epoc",    brand:"Yadea",  name:"EPOC",          price:664950, kwh:2.74, claim:120, real:90,  motor:"2000W"},
+  {id:"chetak",  brand:"Bajaj",  name:"Chetak",        price:699950, kwh:3.5,  claim:151, real:120, motor:"3.1 kW"},
+  {id:"rizta-s", brand:"Ather",  name:"Rizta S",       price:749990, kwh:2.9,  claim:123, real:100, motor:"4.3 kW"},
+  {id:"gt70",    brand:"Yadea",  name:"GT70",          price:779950, kwh:5.76, claim:190, real:140, motor:"2000W (3.7 kW peak)", isNew:true},
+  {id:"iqube",   brand:"TVS",    name:"iQube S 3.5",   price:799000, kwh:3.5,  claim:145, real:115, motor:"3 kW"},
+  {id:"orbiter", brand:"TVS",    name:"Orbiter",       price:839000, kwh:3.1,  claim:158, real:115, motor:"BLDC hub"},
+  {id:"gt80",    brand:"Yadea",  name:"GT80",          price:849950, kwh:5.76, claim:180, real:135, motor:"3000W (5 kW peak)", isNew:true},
+  {id:"rizta-z", brand:"Ather",  name:"Rizta Z",       price:849990, kwh:2.9,  claim:123, real:100, motor:"4.3 kW"},
+  {id:"450x",    brand:"Ather",  name:"450X (3.7 kWh)",price:949900, kwh:3.7,  claim:161, real:130, motor:"6.4 kW"}
+];
+
+/* ---------- Text ---------- */
+const T = {
+si:{
+  appName:"ඉ-බයික් බිල් චෙක්",
+  h1:"ඉ-බයික් එකක් ගත්තොත් ඔයාගේ කරන්ට් බිල කීයක් වෙයිද?",
+  sub:"ඔයාගේ මාසික units ගාණ දාන්න, බයික් එක තෝරන්න, දවසකට යන දුර දාන්න. අලුත් බිල එක එතනම පේනවා. (දැන් තියෙන්නේ උදාහරණ ගාණන් – ඔයාගේ ඒවා දාන්න.)",
+  s1:"ඔයාගේ මාසික units", s1hint:"කරන්ට් බිලේ තියෙන මාසෙකට පාවිච්චි කරපු units (kWh) ගාණ.", unitsWord:"units",
+  nowBillLbl:"දැන් බිල (ගාස්තු සහිතව)",
+  s2:"බයික් එක තෝරන්න", s2hint:"ලක්ෂ 5ට වැඩි මොඩල් 18ක්, මිල අනුව. පැත්තට scroll කරන්න.",
+  missing:"ඔයා හොයන බයික් එක මෙතන නැද්ද? Video එකේ comment එකක් දාන්න – ඒකත් එකතු කරන්නම්.",
+  s3:"දවසකට කොච්චර දුර යනවද?", s3hint:"වැඩට, ඉස්කෝලෙට, කඩේට – ඔක්කොම එකතු කරලා.",
+  kmLbl:"දවසකට km", daysLbl:"මාසෙකට බයික් එකේ යන දවස්", d20:"සතියේ දවස් 5", d26:"සතියේ දවස් 6", d30:"හැමදාම",
+  billNow:"දැන් බිල", billNew:"බයික් එකත් එක්ක",
+  ladder:"ඔයා ඉන්නේ කොයි block එකේද? (units)", mkNow:"දැන්", mkNew:"අලුත්",
+  stUnits:"charge කරන්න මාසෙකට යන units", stCharges:"මාසෙකට full charge වාර", stPerKm:"km එකකට කරන්ට් වියදම", stPerUnit:"charge කරන unit එකක ඇත්ත මිල",
+  petrolLbl:"එම දුර petrol ස්කූටරයකින්", saveLbl:"මාසෙකට ඉතුරු වෙන ගාණ",
+  petrolNote:(kmpl,p)=>`Petrol ලීටරේ රු. ${p} (CPC), ලීටරේකට km ${kmpl} යන 125cc ස්කූටරයක් එක්ක සංසන්දනය.`,
+  perMonth:"මාසෙකට",
+  a180new:(u)=>`අවධානයෙන්! මේ බයික් එක charge කරද්දී ඔයා units 180 පනිනවා (${u}). 180 පැන්නම හැම unit එකකටම රු. 32.50යි, 180ට උඩ unit එකකට රු. 100යි, fixed charge එක රු. 2,500යි. ඒ නිසා මුළු බිලම එකපාරටම උඩ යනවා.`,
+  a180old:"ඔයා දැනටමත් units 180ට උඩ. Charge කරන හැම unit එකකටම රු. 100ක් යනවා. Solar එකක් ගැන හිතන එක වටිනවා.",
+  a60:"Units 60 පැන්නම මුල් units 60ටම රු. 14 ගානේ ගණන් හැදෙනවා (60ට අඩු නම් රු. 5–9). ඒ නිසා බිල ටිකක් වැඩියෙන් උඩ යනවා.",
+  aNear:(n)=>`හොඳයි – ඔයා තවම units 180ට යටින්. ඒත් තව units ${n}ක් විතරයි ඉතුරු. ඊට පස්සේ බිල ලොකුවට වැඩි වෙනවා.`,
+  aOk:"හොඳයි – ඔයාගේ tariff block එකේ ලොකු පැනීමක් නැහැ.",
+  copy:"ප්‍රතිඵලය copy කරන්න", copied:"Copy කළා ✓",
+  howTitle:"ගණන් හැදුවේ කොහොමද?",
+  howText:"Charge කරන්න යන units = මාසෙකට යන km ÷ ඇත්ත range එක × බැටරියේ kWh ÷ charger efficiency. ඇත්ත range එක හැටියට company එක කියන range එකෙන් 25%ක් විතර අඩු ගාණක් ගත්තා. බිල හැදුවේ PUCSL ගාස්තු table එකෙන් (දවස් 30 බිලක්). බිලේ තියෙන බදු හෝ වෙනත් අය කිරීම් මේකට එකතු කරලා නැහැ.",
+  aPetrol:"Petrol 92 ලීටරේ (රු.)", aKmpl:"Petrol ස්කූටරය km/ලීටරේ", aEff:"Charger efficiency (%)",
+  thUse:"මාසික units", thBlock:"Block", thRate:"Unit එකට (රු.)", thFixed:"Fixed (රු.)",
+  src:"මූලාශ්‍ර: <a href=\"https://www.pucsl.gov.lk/wp-content/uploads/2026/05/Full-Final_Decision-on-Electricity-Tariffs-May-2026.pdf\" target=\"_blank\" rel=\"noopener\">PUCSL – Decision on Electricity Tariffs, May 2026</a> (11 May 2026 සිට; Q3, Q4 වෙනසක් නැහැ). Petrol මිල: CPC, 29 Nov 2026. බයික් specs: <a href=\"../\">අපේ සංසන්දන page එක</a>.",
+  foot:"මේක ඇස්තමේන්තුවක් විතරයි. ඔයාගේ ඇත්ත බිල CEB/LECO බිලේ තියෙන දවස් ගාණ සහ බදු අනුව ටිකක් වෙනස් වෙන්න පුළුවන්.",
+  copyText:(r)=>`${r.bike} – දවසකට km ${r.km}, මාසෙකට දවස් ${r.days}\nදැන් බිල: ${r.now} (units ${r.u})\nබයික් එකත් එක්ක: ${r.new} (units ${r.nu})\nවැඩිවෙන ගාණ: ${r.delta}\nPetrol වලින් ඉතුරු: ${r.save} / මාසෙට`
+},
+en:{
+  appName:"E-Bike Bill Check",
+  h1:"What will your electricity bill be with an e-bike?",
+  sub:"Enter your monthly units, pick a bike and how far you ride. Your new bill updates as you go. (Example values are filled in. Change them to yours.)",
+  s1:"Your monthly units", s1hint:"The units (kWh) used in a month, from your electricity bill.", unitsWord:"units",
+  nowBillLbl:"Bill now (with fixed charge)",
+  s2:"Choose a bike", s2hint:"18 models over LKR 500,000, by price. Scroll sideways.",
+  missing:"Can't find your bike? Leave a comment on the video and I'll add it.",
+  s3:"How far do you ride a day?", s3hint:"Work, school, shop: all of it together.",
+  kmLbl:"km a day", daysLbl:"Riding days a month", d20:"5 days a week", d26:"6 days a week", d30:"Every day",
+  billNow:"Bill now", billNew:"With the bike",
+  ladder:"Where you sit on the tariff (units)", mkNow:"Now", mkNew:"New",
+  stUnits:"units a month to charge", stCharges:"full charges a month", stPerKm:"electricity cost per km", stPerUnit:"real price of each charging unit",
+  petrolLbl:"Same distance on a petrol scooter", saveLbl:"You save a month",
+  petrolNote:(kmpl,p)=>`Compared with a 125cc scooter doing ${kmpl} km a litre, petrol at Rs ${p} (CPC).`,
+  perMonth:"a month",
+  a180new:(u)=>`Careful: charging this bike takes you past 180 units (${u}). Past 180, every unit costs Rs 32.50, each unit over 180 costs Rs 100 and the fixed charge is Rs 2,500, so the whole bill jumps.`,
+  a180old:"You're already over 180 units, so every charging unit costs Rs 100. Solar is worth a look.",
+  a60:"Past 60 units, your first 60 units are charged at Rs 14 each instead of Rs 5–9, so the bill rises a bit more.",
+  aNear:(n)=>`Good: you stay under 180 units, but only ${n} units are left before the bill jumps.`,
+  aOk:"Good: no big jump in your tariff block.",
+  copy:"Copy result", copied:"Copied ✓",
+  howTitle:"How this is worked out",
+  howText:"Charging units = km a month ÷ real range × battery kWh ÷ charger efficiency. Real range is the company figure minus about 25%. The bill uses the PUCSL tariff table for a 30-day bill. Taxes or other levies on your bill are not included.",
+  aPetrol:"Petrol 92 per litre (Rs)", aKmpl:"Petrol scooter km per litre", aEff:"Charger efficiency (%)",
+  thUse:"Monthly units", thBlock:"Block", thRate:"Per unit (Rs)", thFixed:"Fixed (Rs)",
+  src:"Sources: <a href=\"https://www.pucsl.gov.lk/wp-content/uploads/2026/05/Full-Final_Decision-on-Electricity-Tariffs-May-2026.pdf\" target=\"_blank\" rel=\"noopener\">PUCSL – Decision on Electricity Tariffs, May 2026</a> (from 11 May 2026; no change in Q3 or Q4). Petrol price: CPC, 29 Nov 2026. Bike specs: <a href=\"../\">our comparison guide</a>.",
+  foot:"This is an estimate. Your real bill can differ slightly with the billing days and taxes on your CEB/LECO bill.",
+  copyText:(r)=>`${r.bike}: ${r.km} km a day, ${r.days} days a month\nBill now: ${r.now} (${r.u} units)\nWith the bike: ${r.new} (${r.nu} units)\nExtra: ${r.delta}\nSaved vs petrol: ${r.save} a month`
+}};
+
+/* ---------- State ---------- */
+function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
+const S = {lang:"si", units:120, bike:"lima", km:25, days:26, petrol:394, kmpl:45, eff:85};
+try{ const s=JSON.parse(localStorage.getItem("ebike-bill")||"{}"); Object.assign(S,s); }catch(e){}
+const save=()=>{try{localStorage.setItem("ebike-bill",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const rs=v=>"Rs "+Math.round(v).toLocaleString("en-US");
+const bill=u=>{const b=TARIFF.calc(u);return b.energy+b.fixed};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Render static ---------- */
+function photo(b){return b.noPhoto?`<div class="noimg">${b.brand}<br>${b.name}<br><span style="font-weight:500">photo soon</span></div>`:`<img src="img/${b.id}.jpg" alt="${b.brand} ${b.name}" loading="lazy">`}
+function renderBikes(){
+  $("bikes").innerHTML=BIKES.map(b=>`<button class="bike" type="button" data-id="${b.id}" aria-pressed="${b.id===S.bike}">
+    <span class="tick" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="m5 12 5 5 9-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="ph">${photo(b)}</div>
+    ${b.isNew?`<span class="newtag">NEW</span>`:""}
+    <div class="meta"><span class="bn">${b.brand}</span><span class="mn">${b.name}</span><span class="pr num">LKR ${b.price.toLocaleString("en-US")}</span><span class="sp num">${b.kwh} kWh · ${b.claim} km</span></div></button>`).join("");
+}
+function renderText(){
+  const t=T[S.lang]; document.documentElement.lang=S.lang;
+  document.querySelectorAll("[data-t]").forEach(el=>{const v=t[el.dataset.t]; if(typeof v==="string") el.innerHTML=v;});
+  $("lang-si").setAttribute("aria-pressed",S.lang==="si"); $("lang-en").setAttribute("aria-pressed",S.lang==="en");
+  $("tariff").innerHTML=`<thead><tr><th>${t.thUse}</th><th>${t.thBlock}</th><th>${t.thRate}</th><th>${t.thFixed}</th></tr></thead><tbody>`+
+    TARIFF.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")+"</tbody>";
+}
+
+/* ---------- Ladder ---------- */
+const BANDS=[[0,30,"--heat-1"],[30,60,"--heat-2"],[60,90,"--heat-3"],[90,120,"--heat-4"],[120,180,"--heat-5"],[180,null,"--heat-6"]];
+function renderLadder(u,nu){
+  const max=Math.max(240,Math.ceil((nu+30)/30)*30);
+  const pos=v=>Math.min(v,max)/max*100, edge=p=>p<12?" l":p>88?" r":"";
+  $("bar").innerHTML=BANDS.map(([a,b,c])=>`<i style="width:${((b??max)-a)/max*100}%;background:var(${c})"></i>`).join("")+
+    `<div class="mk now${edge(pos(u))}" style="left:${pos(u)}%"><span>${T[S.lang].mkNow} ${u}</span></div>`+
+    `<div class="mk new${edge(pos(nu))}" style="left:${pos(nu)}%"><span>${T[S.lang].mkNew} ${nu}</span></div>`;
+  $("ticks").innerHTML=[0,60,120,180,max].map(v=>`<span style="left:${v/max*100}%;${v===0?"transform:none":v===max?"transform:translateX(-100%)":""}">${v}</span>`).join("");
+}
+
+/* ---------- Animated numbers ---------- */
+const shown={};
+function tween(id,val,fmt){
+  const el=$(id), from=shown[id]??val; shown[id]=val;
+  if(reduce||from===val){el.textContent=fmt(val);return}
+  const t0=performance.now(), d=450;
+  (function step(t){const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); el.textContent=fmt(from+(val-from)*e); if(k<1) requestAnimationFrame(step)})(t0);
+}
+
+/* ---------- Calculate ---------- */
+let last={};
+function update(){
+  const t=T[S.lang], b=BIKES.find(x=>x.id===S.bike)||BIKES[0];
+  const u=Math.max(0,Math.round(S.units||0));
+  const kmMonth=S.km*S.days;
+  const kwh=kmMonth/b.real*b.kwh/(clamp(S.eff,50,100)/100);
+  const add=Math.round(kwh), nu=u+add;
+  const now=bill(u), nw=bill(nu), delta=nw-now;
+  const petrolCost=kmMonth/Math.max(1,S.kmpl)*S.petrol, saving=petrolCost-delta;
+
+  $("now-bill").textContent=rs(now);
+  $("sel-th").innerHTML=b.noPhoto?"T5L":`<img src="img/${b.id}.jpg" alt="">`;
+  $("sel-name").textContent=`${b.brand} ${b.name}`;
+  $("sel-spec").textContent=`LKR ${b.price.toLocaleString("en-US")} · ${b.kwh} kWh · ${b.motor}`;
+  tween("r-now",now,rs); tween("r-new",nw,rs);
+  $("r-delta").textContent=`+ ${rs(delta)} ${t.perMonth}`;
+  tween("r-units",add,v=>Math.round(v)+" kWh");
+  $("r-charges").textContent=(kmMonth/b.real).toFixed(1);
+  $("r-perkm").textContent=kmMonth?"Rs "+(delta/kmMonth).toFixed(2):"–";
+  $("r-perunit").textContent=add?"Rs "+(delta/add).toFixed(1):"–";
+  tween("r-petrol",petrolCost,rs);
+  tween("r-save",saving,v=>(v<0?"− ":"")+rs(Math.abs(v)));
+  $("r-petrol-note").textContent=t.petrolNote(S.kmpl,S.petrol);
+  renderLadder(u,nu);
+
+  const ic=p=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">${p}</svg>`;
+  const warnI=ic('<path d="M12 3 2 21h20L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5m0 3v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>');
+  const okI=ic('<path d="m5 12 5 5 9-10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>');
+  let a;
+  if(u<=180&&nu>180) a=["bad",warnI,t.a180new(nu)];
+  else if(u>180) a=["bad",warnI,t.a180old];
+  else if(u<=60&&nu>60) a=["warn",warnI,t.a60];
+  else if(nu>150) a=["warn",warnI,t.aNear(180-nu)];
+  else a=["ok",okI,t.aOk];
+  $("alert").innerHTML=`<div class="alert ${a[0]}">${a[1]}<span>${a[2]}</span></div>`;
+
+  last={bike:`${b.brand} ${b.name}`,km:S.km,days:S.days,now:rs(now),u,new:rs(nw),nu,delta:rs(delta),save:rs(saving)};
+  save();
+}
+
+/* ---------- Inputs ---------- */
+function setUnits(v,from){
+  v=clamp(Math.round(+v||0),0,2000); S.units=v;
+  if(from!=="num") $("units").value=v;
+  const r=$("units-range"); if(v>+r.max) r.max=Math.ceil(v/100)*100; if(from!=="range") r.value=v;
+  update();
+}
+$("units").addEventListener("input",e=>setUnits(e.target.value,"num"));
+$("units-range").addEventListener("input",e=>setUnits(e.target.value,"range"));
+$("u-minus").addEventListener("click",()=>setUnits(S.units-10));
+$("u-plus").addEventListener("click",()=>setUnits(S.units+10));
+$("bikes").addEventListener("click",e=>{const c=e.target.closest(".bike"); if(!c) return; S.bike=c.dataset.id;
+  document.querySelectorAll(".bike").forEach(x=>x.setAttribute("aria-pressed",x===c)); update();});
+$("km").addEventListener("input",e=>{S.km=+e.target.value; $("km-out").textContent=S.km+" km"; update();});
+$("days").addEventListener("click",e=>{const c=e.target.closest("button"); if(!c) return; S.days=+c.dataset.d;
+  document.querySelectorAll("#days button").forEach(x=>x.setAttribute("aria-pressed",x===c)); update();});
+[["a-petrol","petrol"],["a-kmpl","kmpl"],["a-eff","eff"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{const v=+e.target.value; if(v>0){S[k]=v; update();}}));
+$("lang-si").addEventListener("click",()=>{S.lang="si";renderText();update();});
+$("lang-en").addEventListener("click",()=>{S.lang="en";renderText();update();});
+$("copy").addEventListener("click",async()=>{
+  const txt=T[S.lang].copyText(last), btn=$("copy");
+  try{await navigator.clipboard.writeText(txt); btn.textContent=T[S.lang].copied; setTimeout(()=>btn.textContent=T[S.lang].copy,1600);}
+  catch(e){btn.textContent=txt.split("\n")[1];}
+});
+
+/* ---------- Boot ---------- */
+renderBikes(); renderText();
+$("units").value=S.units; $("units-range").max=Math.max(400,Math.ceil(S.units/100)*100); $("units-range").value=S.units;
+$("km").value=S.km; $("km-out").textContent=S.km+" km";
+document.querySelectorAll("#days button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.d===S.days));
+$("a-petrol").value=S.petrol; $("a-kmpl").value=S.kmpl; $("a-eff").value=S.eff;
+update();
+const sel=document.querySelector('.bike[aria-pressed="true"]'); if(sel) $("bikes").scrollLeft=sel.offsetLeft-12;
+</script>
+
+</body></html>
