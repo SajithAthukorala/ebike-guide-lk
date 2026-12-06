@@ -95,6 +95,18 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:6px 0
 .bike .tick{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:none;place-items:center}
 .bike[aria-pressed="true"] .tick{display:grid}
 .bike .newtag{position:absolute;top:8px;left:8px;background:var(--volt);color:#1a1206;font-family:var(--f-num);font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:999px}
+.bsearch{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:0 12px;margin:2px 0 10px;color:var(--muted);transition:border-color .15s}
+.bsearch:focus-within{border-color:var(--accent)}
+.bsearch input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:12px 0;outline:none}
+.bsearch input::-webkit-search-cancel-button{display:none}
+.bsearch button{border:0;background:var(--surface-2);color:var(--ink);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px}
+.bchips{display:flex;gap:8px;overflow-x:auto;padding:0 2px 8px;scrollbar-width:none}
+.bchips::-webkit-scrollbar{display:none}
+.bchips button{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.bchips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.bchips button span{opacity:.6;font-weight:500;margin-left:4px}
+.bcount{font-size:13px;color:var(--muted);margin:0 2px 6px}
+.bnone{background:var(--surface-2);border-radius:12px;padding:16px;text-align:center;font-size:14.5px;margin-bottom:8px}
 .missing{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:4px}
 .missing svg{flex:none;margin-top:3px}
 
@@ -202,7 +214,15 @@ footer{margin-top:22px;font-size:12.5px;color:var(--muted);text-align:center}
 
       <section class="card" aria-labelledby="s2">
         <div class="step"><b>02</b><div><h2 id="s2" data-t="s2"></h2><p class="hint" data-t="s2hint"></p></div></div>
+        <div class="bsearch">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="bq" type="search" autocomplete="off" enterkeyhint="search" data-tph="searchPh" aria-label="Search bikes">
+          <button id="bq-x" type="button" aria-label="Clear" hidden>✕</button>
+        </div>
+        <div class="bchips" id="bchips" role="group" aria-label="Brand"></div>
+        <div class="bcount" id="bcount" aria-live="polite"></div>
         <div class="bikes" id="bikes" role="group" aria-labelledby="s2"></div>
+        <div class="bnone" id="bnone" hidden></div>
         <div class="missing"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-t="missing"></span></div>
       </section>
 
@@ -300,7 +320,15 @@ const TARIFF = {
 };
 // real = range we use for the maths (company figure minus ~25%, or a published real-world figure)
 const BIKES = [
-  {id:"dream6",  brand:"Sunra",  name:"Dream 6",       price:510900, kwh:2.74, claim:120, real:90,  motor:"1500W"},
+  {id:"cooljoy", brand:"Yadea",  name:"Cooljoy",       price:254950, kwh:1.10, claim:60,  real:45,  motor:"400W"},
+  {id:"ruibin-s",brand:"Yadea",  name:"Ruibin S",      price:399950, kwh:1.80, claim:80,  real:60,  motor:"1000W"},
+  {id:"amalfi",  brand:"Sunra",  name:"Amalfi",        price:415900, kwh:1.56, claim:80,  real:60,  motor:"1200W"},
+  {id:"m6",      brand:"Yadea",  name:"M6",            price:429950, kwh:1.87, claim:85,  real:64,  motor:"1200W"},
+  {id:"ruibin-l",brand:"Yadea",  name:"Ruibin L",      price:459950, kwh:2.16, claim:100, real:75,  motor:"1000W"},
+  {id:"k3",      brand:"Sunra",  name:"K3",            price:498500, kwh:2.74, claim:120, real:90,  motor:"1500W"},
+  {id:"k6",      brand:"Sunra",  name:"K6",            price:498500, kwh:2.74, claim:120, real:90,  motor:"1500W"},
+  {id:"sli100",  brand:"iBIKE",  name:"SLI 100",       price:515000, kwh:2.16, claim:100, real:75,  motor:"1500W", isNew:true},
+  {id:"dream6", brand:"Sunra",  name:"Dream 6",       price:510900, kwh:2.74, claim:120, real:90,  motor:"1500W"},
   {id:"kai-plus",brand:"Alfa",   name:"Kai Plus",      price:520000, kwh:2.16, claim:100, real:75,  motor:"2000W"},
   {id:"k3l",     brand:"Sunra",  name:"K3L",           price:549500, kwh:2.16, claim:100, real:75,  motor:"1500W"},
   {id:"k6l",     brand:"Sunra",  name:"K6L",           price:549500, kwh:2.16, claim:100, real:75,  motor:"1500W"},
@@ -317,6 +345,7 @@ const BIKES = [
   {id:"orbiter", brand:"TVS",    name:"Orbiter",       price:839000, kwh:3.1,  claim:158, real:115, motor:"BLDC hub"},
   {id:"gt80",    brand:"Yadea",  name:"GT80",          price:849950, kwh:5.76, claim:180, real:135, motor:"3000W (5 kW peak)", isNew:true},
   {id:"rizta-z", brand:"Ather",  name:"Rizta Z",       price:849990, kwh:2.9,  claim:123, real:100, motor:"4.3 kW"},
+  {id:"450x-lr", brand:"Ather",  name:"450X (2.9 kWh)",price:899900, kwh:2.9,  claim:126, real:100, motor:"6.4 kW"},
   {id:"450x",    brand:"Ather",  name:"450X (3.7 kWh)",price:949900, kwh:3.7,  claim:161, real:130, motor:"6.4 kW"}
 ];
 
@@ -328,7 +357,10 @@ si:{
   sub:"ඔයාගේ මාසික units ගාණ දාන්න, බයික් එක තෝරන්න, දවසකට යන දුර දාන්න. අලුත් බිල එක එතනම පේනවා. (දැන් තියෙන්නේ උදාහරණ ගාණන් – ඔයාගේ ඒවා දාන්න.)",
   s1:"ඔයාගේ මාසික units", s1hint:"කරන්ට් බිලේ තියෙන මාසෙකට පාවිච්චි කරපු units (kWh) ගාණ.", unitsWord:"units",
   nowBillLbl:"දැන් බිල (ගාස්තු සහිතව)",
-  s2:"බයික් එක තෝරන්න", s2hint:"ලක්ෂ 5ට වැඩි මොඩල් 18ක්, මිල අනුව. පැත්තට scroll කරන්න.",
+  s2:"බයික් එක තෝරන්න", s2hint:"මොඩල් 27ක්, මිල අනුව. නම type කරලා හොයන්න, නැත්නම් brand එක තෝරන්න.",
+  searchPh:"බයික් එක හොයන්න… (උදා: Rizta, GT70, Sunra)", allBrands:"ඔක්කොම",
+  found:(n,all)=>n===all?`බයික් ${all}ම පෙන්නනවා – පැත්තට scroll කරන්න`:`බයික් ${n}ක් හම්බුණා`,
+  none:q=>`"${q.replace(/[<>&]/g,"")}" කියලා බයික් එකක් හම්බුණේ නෑ. Video එකේ comment එකක් දාන්න – ඒකත් එකතු කරන්නම්.`,
   missing:"ඔයා හොයන බයික් එක මෙතන නැද්ද? Video එකේ comment එකක් දාන්න – ඒකත් එකතු කරන්නම්.",
   s3:"දවසකට කොච්චර දුර යනවද?", s3hint:"වැඩට, ඉස්කෝලෙට, කඩේට – ඔක්කොම එකතු කරලා.",
   kmLbl:"දවසකට km", daysLbl:"මාසෙකට බයික් එකේ යන දවස්", d20:"සතියේ දවස් 5", d26:"සතියේ දවස් 6", d30:"හැමදාම",
@@ -358,7 +390,10 @@ en:{
   sub:"Enter your monthly units, pick a bike and how far you ride. Your new bill updates as you go. (Example values are filled in. Change them to yours.)",
   s1:"Your monthly units", s1hint:"The units (kWh) used in a month, from your electricity bill.", unitsWord:"units",
   nowBillLbl:"Bill now (with fixed charge)",
-  s2:"Choose a bike", s2hint:"18 models over LKR 500,000, by price. Scroll sideways.",
+  s2:"Choose a bike", s2hint:"27 models, by price. Type a name to search, or pick a brand.",
+  searchPh:"Search bikes… (e.g. Rizta, GT70, Sunra)", allBrands:"All",
+  found:(n,all)=>n===all?`Showing all ${all} bikes – scroll sideways`:`${n} bike${n===1?"":"s"} found`,
+  none:q=>`No bike matches "${q.replace(/[<>&]/g,"")}". Leave a comment on the video and I'll add it.`,
   missing:"Can't find your bike? Leave a comment on the video and I'll add it.",
   s3:"How far do you ride a day?", s3hint:"Work, school, shop: all of it together.",
   kmLbl:"km a day", daysLbl:"Riding days a month", d20:"5 days a week", d26:"6 days a week", d30:"Every day",
@@ -402,9 +437,41 @@ function renderBikes(){
     ${b.isNew?`<span class="newtag">NEW</span>`:""}
     <div class="meta"><span class="bn">${b.brand}</span><span class="mn">${b.name}</span><span class="pr num">LKR ${b.price.toLocaleString("en-US")}</span><span class="sp num">${b.kwh} kWh · ${b.claim} km</span></div></button>`).join("");
 }
+/* ---------- Bike search ---------- */
+const F={q:"",brand:""};
+const norm=s=>s.toLowerCase().replace(/[\s\-()._]/g,"");
+const ALIAS={ather:"ඇතර් ather",yadea:"යැඩියා යඩියා",tvs:"ටීවීඑස්",bajaj:"බජාජ් chetak",sunra:"සන්රා",singer:"සිංගර්",alfa:"ඇල්ෆා",ibike:"අයිබයික්"};
+function renderChips(){
+  const brands=[...new Set(BIKES.map(b=>b.brand))].sort();
+  const t=T[S.lang];
+  $("bchips").innerHTML=[["",t.allBrands,BIKES.length],...brands.map(br=>[br,br,BIKES.filter(b=>b.brand===br).length])]
+    .map(([v,l,n])=>`<button type="button" data-b="${v}" aria-pressed="${F.brand===v}">${l}<span>${n}</span></button>`).join("");
+}
+function applyFilter(){
+  const q=norm(F.q); let n=0;
+  document.querySelectorAll("#bikes .bike").forEach(el=>{
+    const b=BIKES.find(x=>x.id===el.dataset.id);
+    const hay=norm(`${b.brand} ${b.name} ${b.brand}${b.name} ${ALIAS[b.brand.toLowerCase()]||""} ${b.motor} ${b.kwh}kwh ${b.price}`);
+    const ok=(!F.brand||b.brand===F.brand)&&(!q||hay.includes(q));
+    el.hidden=!ok; if(ok) n++;
+  });
+  const t=T[S.lang];
+  $("bcount").textContent=t.found(n,BIKES.length);
+  $("bnone").hidden=n>0; $("bnone").innerHTML=t.none(F.q);
+  $("bq-x").hidden=!F.q;
+  $("bikes").scrollLeft=0;
+}
+$("bq").addEventListener("input",e=>{F.q=e.target.value; applyFilter();});
+$("bq").addEventListener("keydown",e=>{if(e.key==="Enter"){const v=[...document.querySelectorAll("#bikes .bike")].filter(x=>!x.hidden); if(v.length===1) v[0].click(); e.target.blur();}});
+$("bq-x").addEventListener("click",()=>{F.q="";$("bq").value="";applyFilter();$("bq").focus();});
+$("bchips").addEventListener("click",e=>{const c=e.target.closest("button"); if(!c) return; F.brand=c.dataset.b;
+  document.querySelectorAll("#bchips button").forEach(x=>x.setAttribute("aria-pressed",x===c)); applyFilter();});
+
 function renderText(){
   const t=T[S.lang]; document.documentElement.lang=S.lang;
   document.querySelectorAll("[data-t]").forEach(el=>{const v=t[el.dataset.t]; if(typeof v==="string") el.innerHTML=v;});
+  document.querySelectorAll("[data-tph]").forEach(el=>{el.placeholder=t[el.dataset.tph]||"";});
+  renderChips(); applyFilter();
   $("lang-si").setAttribute("aria-pressed",S.lang==="si"); $("lang-en").setAttribute("aria-pressed",S.lang==="en");
   $("tariff").innerHTML=`<thead><tr><th>${t.thUse}</th><th>${t.thBlock}</th><th>${t.thRate}</th><th>${t.thFixed}</th></tr></thead><tbody>`+
     TARIFF.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")+"</tbody>";
